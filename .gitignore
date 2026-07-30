@@ -9,7 +9,7 @@ venv_backup/
 *~
 
 # Directorios de datos (archivos muy pesados)
-data/
+# data/
 
 # Cache de Python
 __pycache__/

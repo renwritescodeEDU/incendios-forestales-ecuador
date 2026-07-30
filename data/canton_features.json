@@ -1,0 +1,410 @@
+{
+  "24 DE MAYO": {
+    "altitud": 220.0,
+    "fire_rate_norm": 0.0296520790398836,
+    "region_code": 5.0,
+    "canton_avg_temp": 27.87411028549081
+  },
+  "AGUARICO": {
+    "altitud": 230.0,
+    "fire_rate_norm": 0.0030064250212146,
+    "region_code": 4.0,
+    "canton_avg_temp": 29.2604223699648
+  },
+  "ALAUSI": {
+    "altitud": 2340.0,
+    "fire_rate_norm": 0.0157352406352285,
+    "region_code": 0.0,
+    "canton_avg_temp": 18.625224872897927
+  },
+  "ALFREDO BAQUERIZO MORENO": {
+    "altitud": 15.0,
+    "fire_rate_norm": 0.0088980482482725,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.260735236605395
+  },
+  "AMBATO": {
+    "altitud": 2577.0,
+    "fire_rate_norm": 0.0065220026669899,
+    "region_code": 0.0,
+    "canton_avg_temp": 11.133633163863903
+  },
+  "ANTONIO ANTE": {
+    "altitud": 2360.0,
+    "fire_rate_norm": 0.0007273608922293,
+    "region_code": 0.0,
+    "canton_avg_temp": 20.755651153695737
+  },
+  "ARAJUNO": {
+    "altitud": 580.0,
+    "fire_rate_norm": 0.0005333979876348,
+    "region_code": 2.0,
+    "canton_avg_temp": 28.557802111849824
+  },
+  "ARCHIDONA": {
+    "altitud": 665.0,
+    "fire_rate_norm": 0.0012607588798642,
+    "region_code": 2.0,
+    "canton_avg_temp": 11.260383261634727
+  },
+  "ARENILLAS": {
+    "altitud": 15.0,
+    "fire_rate_norm": 0.0348405867377864,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.472976143918654
+  },
+  "BABA": {
+    "altitud": 8.0,
+    "fire_rate_norm": 0.0359073827130561,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.966601486116545
+  },
+  "BABAHOYO": {
+    "altitud": 7.0,
+    "fire_rate_norm": 0.0513031882652442,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.822800156433317
+  },
+  "BALAO": {
+    "altitud": 15.0,
+    "fire_rate_norm": 0.0014547217844587,
+    "region_code": 5.0,
+    "canton_avg_temp": 27.764802502933126
+  },
+  "BALSAS": {
+    "altitud": 540.0,
+    "fire_rate_norm": 0.0019396290459449,
+    "region_code": 3.0,
+    "canton_avg_temp": 25.027493156042237
+  },
+  "BALZAR": {
+    "altitud": 35.0,
+    "fire_rate_norm": 0.1211540792823372,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.899256941728584
+  },
+  "BA\u00d1OS DE AGUA SANTA": {
+    "altitud": 1820.0,
+    "fire_rate_norm": 0.0002909443568917,
+    "region_code": 1.0,
+    "canton_avg_temp": 19.955494720375437
+  },
+  "BIBLIAN": {
+    "altitud": 2600.0,
+    "fire_rate_norm": 0.0001454721784458,
+    "region_code": 0.0,
+    "canton_avg_temp": 12.978881501759874
+  },
+  "BOLIVAR": {
+    "altitud": 20.0,
+    "fire_rate_norm": 0.0261607467571826,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.3703167774736
+  },
+  "BUENA FE": {
+    "altitud": 90.0,
+    "fire_rate_norm": 0.009407200872833,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.70938599921783
+  },
+  "CAMILO PONCE ENRIQUEZ": {
+    "altitud": 50.0,
+    "fire_rate_norm": 0.0013334949690871,
+    "region_code": 5.0,
+    "canton_avg_temp": 23.268987094251077
+  },
+  "CARLOS JULIO AROSEMENA TOLA": {
+    "altitud": 540.0,
+    "fire_rate_norm": 0.0003879258091889,
+    "region_code": 2.0,
+    "canton_avg_temp": 27.738795463433714
+  },
+  "CASCALES": {
+    "altitud": 420.0,
+    "fire_rate_norm": 0.0019881197720935,
+    "region_code": 4.0,
+    "canton_avg_temp": 28.502307391474382
+  },
+  "CATAMAYO": {
+    "altitud": 1238.0,
+    "fire_rate_norm": 0.0213844102315432,
+    "region_code": 1.0,
+    "canton_avg_temp": 27.226984747751267
+  },
+  "CAYAMBE": {
+    "altitud": 2830.0,
+    "fire_rate_norm": 0.0169717541520184,
+    "region_code": 0.0,
+    "canton_avg_temp": 14.222917481423544
+  },
+  "CA\u00d1AR": {
+    "altitud": 3100.0,
+    "fire_rate_norm": 0.0165595829797551,
+    "region_code": 0.0,
+    "canton_avg_temp": 14.509542432538131
+  },
+  "CELICA": {
+    "altitud": 1960.0,
+    "fire_rate_norm": 0.0464541156503818,
+    "region_code": 1.0,
+    "canton_avg_temp": 26.10488854125929
+  },
+  "CENTINELA DEL CONDOR": {
+    "altitud": 900.0,
+    "fire_rate_norm": 0.0002909443568917,
+    "region_code": 3.0,
+    "canton_avg_temp": 25.51407899882675
+  },
+  "CEVALLOS": {
+    "altitud": 2908.0,
+    "fire_rate_norm": 0.0001212268153715,
+    "region_code": 0.0,
+    "canton_avg_temp": 16.170003910833007
+  },
+  "CHILLANES": {
+    "altitud": 2330.0,
+    "fire_rate_norm": 0.0138683476785064,
+    "region_code": 0.0,
+    "canton_avg_temp": 15.136448963629254
+  },
+  "CHIMBO": {
+    "altitud": 2450.0,
+    "fire_rate_norm": 0.0029821796581403,
+    "region_code": 0.0,
+    "canton_avg_temp": 16.518028940164253
+  },
+  "CHINCHIPE": {
+    "altitud": 1600.0,
+    "fire_rate_norm": 0.022766395926779,
+    "region_code": 1.0,
+    "canton_avg_temp": 25.113453265545562
+  },
+  "CHONE": {
+    "altitud": 30.0,
+    "fire_rate_norm": 0.1019759970905564,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.77328901055925
+  },
+  "CHORDELEG": {
+    "altitud": 2390.0,
+    "fire_rate_norm": 0.0006303794399321,
+    "region_code": 0.0,
+    "canton_avg_temp": 14.615330465389128
+  },
+  "CHUNCHI": {
+    "altitud": 2255.0,
+    "fire_rate_norm": 0.0023518002182082,
+    "region_code": 1.0,
+    "canton_avg_temp": 16.71544779037935
+  },
+  "COLIMES": {
+    "altitud": 20.0,
+    "fire_rate_norm": 0.0922051157716086,
+    "region_code": 5.0,
+    "canton_avg_temp": 30.07086429409464
+  },
+  "COLTA": {
+    "altitud": 3212.0,
+    "fire_rate_norm": 0.021214692690023,
+    "region_code": 0.0,
+    "canton_avg_temp": 12.181736409855299
+  },
+  "COTACACHI": {
+    "altitud": 2418.0,
+    "fire_rate_norm": 0.0218208267668808,
+    "region_code": 0.0,
+    "canton_avg_temp": 20.01943684004693
+  },
+  "CUYABENO": {
+    "altitud": 230.0,
+    "fire_rate_norm": 0.005212753060977,
+    "region_code": 4.0,
+    "canton_avg_temp": 28.818928431755964
+  },
+  "DAULE": {
+    "altitud": 15.0,
+    "fire_rate_norm": 0.0524669656928112,
+    "region_code": 5.0,
+    "canton_avg_temp": 30.50046929996089
+  },
+  "DELEG": {
+    "altitud": 2644.0,
+    "fire_rate_norm": 0.0002182082676688,
+    "region_code": 0.0,
+    "canton_avg_temp": 18.035901447008214
+  },
+  "DURAN": {
+    "altitud": 6.0,
+    "fire_rate_norm": 0.0162686386228633,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.907235041063746
+  },
+  "ECHEANDIA": {
+    "altitud": 138.0,
+    "fire_rate_norm": 0.0008485877076009,
+    "region_code": 5.0,
+    "canton_avg_temp": 27.483809151349238
+  },
+  "EL CARMEN": {
+    "altitud": 250.0,
+    "fire_rate_norm": 0.0145714632076615,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.68811106765741
+  },
+  "EL CHACO": {
+    "altitud": 1600.0,
+    "fire_rate_norm": 0.0329252030549157,
+    "region_code": 1.0,
+    "canton_avg_temp": 10.996949550254204
+  },
+  "EL GUABO": {
+    "altitud": 8.0,
+    "fire_rate_norm": 0.0015517032367559,
+    "region_code": 5.0,
+    "canton_avg_temp": 26.688971450919045
+  },
+  "EL PAN": {
+    "altitud": 2600.0,
+    "fire_rate_norm": 0.0007516062553036,
+    "region_code": 0.0,
+    "canton_avg_temp": 16.583066093077825
+  },
+  "EL TAMBO": {
+    "altitud": 2500.0,
+    "fire_rate_norm": 0.0001212268153715,
+    "region_code": 0.0,
+    "canton_avg_temp": 13.966171294485726
+  },
+  "EL TRIUNFO": {
+    "altitud": 30.0,
+    "fire_rate_norm": 0.0133834404170202,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.63085647242863
+  },
+  "ELOY ALFARO": {
+    "altitud": 50.0,
+    "fire_rate_norm": 0.0187901563825918,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.34712553773954
+  },
+  "EMPALME": {
+    "altitud": 30.0,
+    "fire_rate_norm": 0.0677900351557764,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.738130621822446
+  },
+  "ESMERALDAS": {
+    "altitud": 15.0,
+    "fire_rate_norm": 0.0278579221723845,
+    "region_code": 5.0,
+    "canton_avg_temp": 27.9382088384826
+  },
+  "ESPEJO": {
+    "altitud": 3000.0,
+    "fire_rate_norm": 0.0039277488180385,
+    "region_code": 0.0,
+    "canton_avg_temp": 12.539108330074306
+  },
+  "ESPINDOLA": {
+    "altitud": 2300.0,
+    "fire_rate_norm": 0.0132137228755,
+    "region_code": 0.0,
+    "canton_avg_temp": 26.490340242471646
+  },
+  "FLAVIO ALFARO": {
+    "altitud": 180.0,
+    "fire_rate_norm": 0.0182082676688083,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.042940946421588
+  },
+  "GIRON": {
+    "altitud": 2278.0,
+    "fire_rate_norm": 0.0046308643471935,
+    "region_code": 1.0,
+    "canton_avg_temp": 18.968244035979666
+  },
+  "GONZANAMA": {
+    "altitud": 2060.0,
+    "fire_rate_norm": 0.0178445872226936,
+    "region_code": 1.0,
+    "canton_avg_temp": 21.634454438795466
+  },
+  "GUACHAPALA": {
+    "altitud": 2200.0,
+    "fire_rate_norm": 7.273608922293612e-05,
+    "region_code": 1.0,
+    "canton_avg_temp": 19.592412983965584
+  },
+  "GUALACEO": {
+    "altitud": 2330.0,
+    "fire_rate_norm": 0.0010425506121954,
+    "region_code": 0.0,
+    "canton_avg_temp": 21.226280797809935
+  },
+  "GUALAQUIZA": {
+    "altitud": 820.0,
+    "fire_rate_norm": 0.0035155776457752,
+    "region_code": 3.0,
+    "canton_avg_temp": 23.844348846304264
+  },
+  "GUAMOTE": {
+    "altitud": 3050.0,
+    "fire_rate_norm": 0.0132864589647229,
+    "region_code": 0.0,
+    "canton_avg_temp": 9.53660539694955
+  },
+  "GUANO": {
+    "altitud": 2720.0,
+    "fire_rate_norm": 0.0023760455812825,
+    "region_code": 0.0,
+    "canton_avg_temp": 9.547633946030505
+  },
+  "GUARANDA": {
+    "altitud": 2668.0,
+    "fire_rate_norm": 0.031470481270457,
+    "region_code": 0.0,
+    "canton_avg_temp": 10.784473992960502
+  },
+  "GUAYAQUIL": {
+    "altitud": 4.0,
+    "fire_rate_norm": 0.0950660686143775,
+    "region_code": 5.0,
+    "canton_avg_temp": 29.279155260070397
+  },
+  "HUAMBOYA": {
+    "altitud": 1020.0,
+    "fire_rate_norm": 2.424536307431204e-05,
+    "region_code": 2.0,
+    "canton_avg_temp": 25.321040281579975
+  },
+  "HUAQUILLAS": {
+    "altitud": 5.0,
+    "fire_rate_norm": 0.0003394350830403,
+    "region_code": 5.0,
+    "canton_avg_temp": 27.950019554165035
+  },
+  "IBARRA": {
+    "altitud": 2225.0,
+    "fire_rate_norm": 0.012898533155534,
+    "region_code": 1.0,
+    "canton_avg_temp": 23.9998435666797
+  },
+  "ISABELA": {
+    "altitud": 0.0,
+    "fire_rate_norm": 1.0,
+    "region_code": 6.0,
+    "canton_avg_temp": 29.180367618302697
+  },
+  "ISIDRO AYORA": {
+    "altitud": 30.0,
+    "fire_rate_norm": 0.0326827494241726,
+    "region_code": 5.0,
+    "canton_avg_temp": 30.35275713727024
+  },
+  "JAMA": {
+    "altitud": 50.0,
+    "fire_rate_norm": 0.0244878167050551,
+    "region_code": 5.0,
+    "canton_avg_temp": 28.55142745404771
+  }
+}

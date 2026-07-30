@@ -18,7 +18,7 @@ Incendios Forestales/
 │   └── web/                           # Scripts del dashboard y el mapa interactivo (Streamlit / Dash)
 ├── venv/                              # Entorno virtual local
 ├── requirements.txt                   # Dependencias de Python
-└── .gitignore                         # Reglas para ignorar archivos de sistema y el dataset pesado
+└── .gitignore                         # Reglas para ignorar archivos de sistema
 ```
 
 ## Instalación y Configuración
@@ -31,8 +31,6 @@ Incendios Forestales/
    source venv/bin/activate
    pip install -r requirements.txt
    ```
-
-El archivo principal de datos (`dataset_incendios_final.csv`) no está bajo control de versiones debido a su tamaño. Debes ubicar tu copia local del dataset directamente dentro de la carpeta `data/`.
 
 ## Ejecución del Proyecto
 
