@@ -34,10 +34,30 @@ Incendios Forestales/
 
 El archivo principal de datos (`dataset_incendios_final.csv`) no está bajo control de versiones debido a su tamaño. Debes ubicar tu copia local del dataset directamente dentro de la carpeta `data/`.
 
+## Ejecución del Proyecto
+
+El proyecto consta de dos partes principales: la API (Backend) y el Dashboard (Frontend). Para ejecutar el proyecto en tu máquina, abre dos terminales separadas:
+
+### 1. Iniciar la API Backend
+Asegúrate de tener el entorno virtual activado y los requerimientos instalados. Desde la raíz del proyecto, ejecuta:
+```bash
+uvicorn src.web.api.main:app --reload
+```
+La API estará disponible en `http://localhost:8000`.
+
+### 2. Iniciar el Dashboard Frontend
+El dashboard está construido con Next.js. Abre una nueva terminal, entra a la carpeta del dashboard e instala las dependencias de Node.js:
+```bash
+cd src/web/dashboard
+npm install
+npm run dev
+```
+El dashboard estará disponible en `http://localhost:3000`.
+
 ## Flujo de Trabajo
 
 - **Fase de Machine Learning (`src/model`):**
   Aquí diseñaremos y entrenaremos el modelo predictivo, seleccionando variables y calibrando hiperparámetros. El objetivo es que el modelo pueda inferir cuándo las condiciones climáticas son idóneas para que ocurra un incendio.
 
 - **Fase Web / Dashboard (`src/web`):**
-  Aquí estará el código para montar la página interactiva. Se leerá el mapa de Ecuador y se dibujarán las predicciones del modelo sobre las capas cartográficas.
+  Contiene la API (FastAPI) para consumir el modelo y la aplicación frontend (Next.js) para visualizar los mapas y realizar predicciones interactivas.

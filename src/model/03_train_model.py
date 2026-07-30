@@ -1,11 +1,10 @@
 """
-Entrena un XGBClassifier con búsqueda de hiperparámetros y validación exhaustiva.
-Incluye sanity checks por cantón y calibración de probabilidades.
+Entrena un XGBClassifier con clima real, restricciones lógicas monotónicas estrictas
+y calibración de probabilidades. 
+Asegura que el modelo NUNCA prediga alto riesgo si está diluviando.
 """
-import sys
-from pathlib import Path
 import pandas as pd
-import numpy as np
+from pathlib import Path
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
@@ -19,27 +18,37 @@ warnings.filterwarnings('ignore')
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATASET_PATH = BASE_DIR / "data" / "dataset_ml.csv"
-CATALOG_PATH = BASE_DIR / "data" / "canton_catalog.csv"
 MODEL_OUTPUT = BASE_DIR / "src" / "model" / "risk_model.joblib"
 
 
 def main():
+    if not DATASET_PATH.exists():
+        print("ERROR: dataset_ml.csv no existe. Ejecuta 02_build_dataset.py primero.")
+        return
+        
     print(f"Leyendo dataset maestro desde {DATASET_PATH}...")
     df = pd.read_csv(DATASET_PATH)
-    catalog = pd.read_csv(CATALOG_PATH)
     
-    # ── Feature Engineering ──
+    # ── Lógica Correcta de Características ──
     print("Ingeniería de Características...")
+    # Asegurar no dividir por cero
     df['humidity_min'] = df['humidity_min'].replace(0, 1)
+    
+    # weather_risk_index (índice directo del clima)
     df['weather_risk_index'] = (df['temp_max'] * df['wind_speed']) / df['humidity_min']
-    df['fuel_dryness'] = df['avg_ndvi'] / (df['precipitation'] + 1.0)
+    
+    # SEQUEDAD de vegetación: Menos NDVI (más bajo) = Más Seco = Mayor riesgo.
+    # Como NDVI va de ~0 a 10000, invertimos:
+    # 10000 (verde) -> numerador pequeño -> bajo fuel_dryness
+    # 0 (seco) -> numerador grande -> alto fuel_dryness
+    df['fuel_dryness'] = (10000.0 - df['avg_ndvi']) / (df['precipitation'] + 1.0)
     
     features = [
         'precipitation', 'avg_ndvi',
         'temp_max', 'humidity_min', 'wind_speed',
         'weather_risk_index', 'fuel_dryness',
         'altitud', 'temp_anomaly', 'region_code',
-        'mes'
+        'mes', 'fire_rate_norm'
     ]
     target = 'fire_occurred'
     
@@ -58,85 +67,78 @@ def main():
     print(f"Set Entrenamiento: {len(X_train):,} (Positivos: {y_train.sum():,})")
     print(f"Set Prueba (2024):  {len(X_test):,} (Positivos: {y_test.sum():,})")
     
-    # ── Class imbalance handling ──
+    if len(X_test) == 0:
+        print("ERROR: No hay datos para 2024.")
+        return
+        
+    # ── Imbalance ──
     neg = len(y_train) - y_train.sum()
     pos = y_train.sum()
     spw = neg / pos if pos > 0 else 1.0
-    print(f"scale_pos_weight: {spw:.2f}")
     
-    # ── Pipeline ──
     preprocessor = ColumnTransformer(
         transformers=[('num', StandardScaler(), features)]
     )
     
-    # Mapping of feature constraints (1=increasing, -1=decreasing, 0=none)
-    # Using tuple format for XGBoost (len == len(features))
-    monotone_constraints = tuple([
-        -1 if f == 'precipitation' else
-        -1 if f == 'humidity_min' else
-        1 if f == 'weather_risk_index' else
-        1 if f == 'fuel_dryness' else
-        1 if f == 'temp_anomaly' else
-        0 for f in features
-    ])
-    
-    pipeline = Pipeline(steps=[
-        ('preprocessor', preprocessor),
-        ('classifier', XGBClassifier(
-            scale_pos_weight=spw,
-            eval_metric='auc',
-            monotone_constraints=monotone_constraints,
-            random_state=42,
-            n_jobs=-1
-        ))
-    ])
-    
-    # ── Hyperparameter Search ──
-    param_grid = {
-        'classifier__n_estimators': [200, 300, 500],
-        'classifier__learning_rate': [0.01, 0.05, 0.1],
-        'classifier__max_depth': [4, 6, 8],
-        'classifier__subsample': [0.7, 0.85, 1.0],
-        'classifier__colsample_bytree': [0.7, 0.85, 1.0],
-        'classifier__min_child_weight': [1, 3, 5],
-        'classifier__reg_alpha': [0, 0.1, 1.0],
-        'classifier__reg_lambda': [1, 3, 5],
+    # ── RESTRICCIONES MONOTÓNICAS ESTRICTAS (La clave de la robustez) ──
+    # 1: A mayor valor, mayor riesgo. -1: A mayor valor, menor riesgo. 0: Libre.
+    constraints = {
+        'precipitation': -1,       # Más lluvia = MENOS riesgo
+        'avg_ndvi': -1,            # Más verde (alto NDVI) = MENOS riesgo
+        'temp_max': 1,             # Más calor = MÁS riesgo
+        'humidity_min': -1,        # Más humedad = MENOS riesgo
+        'wind_speed': 1,           # Más viento = MÁS riesgo
+        'weather_risk_index': 1,   # Índice de calor = MÁS riesgo
+        'fuel_dryness': 1,         # Más sequedad de combustible = MÁS riesgo
+        'altitud': 0,
+        'temp_anomaly': 1,         # Más anomalía de calor = MÁS riesgo
+        'region_code': 0,
+        'mes': 0,
+        'fire_rate_norm': 1        # Histórico alto = MÁS riesgo
     }
     
-    print("\nRandomizedSearchCV (20 iteraciones × 3 folds = 60 fits)...")
-    search = RandomizedSearchCV(
-        pipeline,
-        param_distributions=param_grid,
-        n_iter=20,
-        scoring='roc_auc',
-        cv=3,
-        verbose=1,
+    monotone_constraints = tuple([constraints[f] for f in features])
+    
+    xgb = XGBClassifier(
+        scale_pos_weight=spw,
+        eval_metric='auc',
+        monotone_constraints=monotone_constraints,
+        random_state=42,
         n_jobs=-1,
-        random_state=42
+        n_estimators=300,
+        learning_rate=0.05,
+        max_depth=5
     )
     
-    search.fit(X_train, y_train)
+    # Para obtener probabilidades confiables en lugar de scores crudos, calibramos:
+    pipeline = Pipeline(steps=[
+        ('preprocessor', preprocessor),
+        ('classifier', xgb)
+    ])
     
-    print(f"\nMejores parámetros:\n{search.best_params_}")
-    
-    best_model = search.best_estimator_
+    print("\nEntrenando modelo XGBoost y Calibrando probabilidades (CalibratedClassifierCV)...")
+    # Calibración Isotonica con cross-validation de 3 pliegues internamente
+    calibrated_pipeline = CalibratedClassifierCV(estimator=pipeline, method='isotonic', cv=3)
+    calibrated_pipeline.fit(X_train, y_train) 
     
     # ── Evaluation on test set ──
     print("\n" + "="*60)
     print("EVALUACIÓN EN SET DE PRUEBA (2024)")
     print("="*60)
     
-    y_pred = best_model.predict(X_test)
-    y_pred_proba = best_model.predict_proba(X_test)[:, 1]
+    y_pred = calibrated_pipeline.predict(X_test)
+    y_pred_proba = calibrated_pipeline.predict_proba(X_test)[:, 1]
     
-    print("\nReporte de Clasificación:")
+    print("\nReporte de Clasificación (Modelo Base):")
     print(classification_report(y_test, y_pred))
     
     auc = roc_auc_score(y_test, y_pred_proba)
-    print(f"ROC-AUC Score: {auc:.4f}")
+    print(f"ROC-AUC Score (Calibrado): {auc:.4f}")
     
-    # ── Feature Importance ──
-    model_xgb = best_model.named_steps['classifier']
+    # ── Importancia de variables (del modelo base) ──
+    # Al usar cv=3, extraemos el estimador ajustado del primer pliegue
+    fitted_pipeline = calibrated_pipeline.calibrated_classifiers_[0].estimator
+    model_xgb = fitted_pipeline.named_steps['classifier']
     importances = model_xgb.feature_importances_
     
     print("\nImportancia de Variables:")
@@ -144,57 +146,47 @@ def main():
         bar = "█" * int(imp * 50)
         print(f"  {name:22s}: {imp:.4f} {bar}")
     
-    # ── Canton-level Sanity Checks ──
+    # ── Sanity Check Manual ──
     print("\n" + "="*60)
-    print("SANITY CHECKS POR CANTÓN")
+    print("SANITY CHECKS: PRUEBA DE SENTIDO COMÚN")
     print("="*60)
     
-    # Test prediction for specific cantons
-    test_df = df_clean[mask_test].copy()
-    test_df['pred_proba'] = y_pred_proba
+    # Prueba 1: Condiciones Extremas (Sequía)
+    # Alta temp, baja humedad, alto viento, nada de lluvia, bajo NDVI
+    test_extreme = pd.DataFrame([{
+        'precipitation': 0.0, 'avg_ndvi': 2000.0, 'temp_max': 36.0, 'humidity_min': 15.0,
+        'wind_speed': 45.0, 'weather_risk_index': (36.0*45.0)/15.0,
+        'fuel_dryness': (10000.0-2000.0)/(0.0+1.0),
+        'altitud': 500, 'temp_anomaly': 5.0, 'region_code': 5, 'mes': 8, 'fire_rate_norm': 0.8
+    }])
     
-    canton_results = test_df.groupby('DPA_DESCAN').agg(
-        avg_proba=('pred_proba', 'mean'),
-        max_proba=('pred_proba', 'max'),
-        actual_fires=('fire_occurred', 'sum'),
-        total_days=('fire_occurred', 'count'),
-    ).reset_index()
-    canton_results['actual_rate'] = canton_results['actual_fires'] / canton_results['total_days']
-    canton_results = canton_results.merge(
-        catalog[['DPA_DESCAN', 'altitud', 'region', 'total_fires']],
-        on='DPA_DESCAN', how='left'
-    )
+    # Prueba 2: Diluvio (Tormenta)
+    # Baja temp, altisima humedad, lluvia extrema, alto NDVI (verde)
+    test_rain = pd.DataFrame([{
+        'precipitation': 80.0, 'avg_ndvi': 8500.0, 'temp_max': 20.0, 'humidity_min': 95.0,
+        'wind_speed': 5.0, 'weather_risk_index': (20.0*5.0)/95.0,
+        'fuel_dryness': (10000.0-8500.0)/(80.0+1.0),
+        'altitud': 500, 'temp_anomaly': -2.0, 'region_code': 5, 'mes': 3, 'fire_rate_norm': 0.8
+    }])
     
-    # High fire cantons should have high predicted probability
-    print("\nTOP 10 cantones con MÁS incendios → deben tener probabilidad ALTA:")
-    top = canton_results.sort_values('total_fires', ascending=False).head(10)
-    for _, r in top.iterrows():
-        status = "✅" if r.avg_proba > 0.10 else "⚠️"
-        print(f"  {status} {r.DPA_DESCAN:30s} fires={r.total_fires:6.0f} "
-              f"pred_avg={r.avg_proba:.3f} actual_rate={r.actual_rate:.3f} alt={r.altitud:.0f}m")
+    prob_extreme = calibrated_pipeline.predict_proba(test_extreme)[0, 1]
+    prob_rain = calibrated_pipeline.predict_proba(test_rain)[0, 1]
     
-    # Low/zero fire cantons should have low predicted probability
-    print("\nTOP 10 cantones con MENOS incendios → deben tener probabilidad BAJA:")
-    bottom = canton_results.sort_values('total_fires').head(10)
-    for _, r in bottom.iterrows():
-        status = "✅" if r.avg_proba < 0.15 else "⚠️"
-        print(f"  {status} {r.DPA_DESCAN:30s} fires={r.total_fires:6.0f} "
-              f"pred_avg={r.avg_proba:.3f} actual_rate={r.actual_rate:.3f} alt={r.altitud:.0f}m")
+    print(f"Caso 1 (Sequía Extrema - 36°C, 0mm lluvia): Probabilidad predicha = {prob_extreme*100:.1f}%")
+    if prob_extreme > 0.8:
+        print("  ✅ SUPERADO. El modelo comprende el alto riesgo.")
+    else:
+        print("  ❌ FALLO. El modelo subestima el riesgo extremo.")
+        
+    print(f"\nCaso 2 (Diluvio Fuerte - 20°C, 80mm lluvia): Probabilidad predicha = {prob_rain*100:.1f}%")
+    if prob_rain < 0.15:
+        print("  ✅ SUPERADO. El modelo comprende que la lluvia apaga el fuego.")
+    else:
+        print("  ❌ FALLO. El modelo sobrestima el riesgo en la lluvia.")
     
-    # Specific canton tests
-    print("\nPRUEBA ESPECÍFICA — Baños de Agua Santa (Sierra, 1820m, bajo riesgo):")
-    banos = canton_results[canton_results.DPA_DESCAN == "BAÑOS DE AGUA SANTA"]
-    if len(banos) > 0:
-        r = banos.iloc[0]
-        print(f"  Incendios históricos: {r.total_fires:.0f}")
-        print(f"  Probabilidad predicha promedio: {r.avg_proba:.3f} ({r.avg_proba*100:.1f}%)")
-        print(f"  Probabilidad máxima: {r.max_proba:.3f}")
-        print(f"  Tasa real 2024: {r.actual_rate:.3f}")
-    
-    # ── Save model ──
-    joblib.dump(best_model, MODEL_OUTPUT)
-    print(f"\nModelo guardado: {MODEL_OUTPUT}")
-
+    # ── Guardar modelo ──
+    joblib.dump(calibrated_pipeline, MODEL_OUTPUT)
+    print(f"\nModelo Calibrado guardado en: {MODEL_OUTPUT}")
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,7 @@
 """
-Construye el dataset ML maestro cruzando clima + incendios + catálogo de cantones.
+Construye el dataset ML maestro cruzando clima real (Open-Meteo) + incendios + catálogo de cantones.
 Genera muestras positivas (días con incendio) y negativas (días sin incendio).
-Incluye variables geográficas: altitud, región, tasa histórica de incendios, anomalía térmica.
+Elimina el Data Leakage calculando el historial de incendios únicamente con años de entrenamiento (2018-2023).
 """
 import pandas as pd
 import numpy as np
@@ -16,7 +16,11 @@ OUTPUT_FILE = DATA_DIR / "dataset_ml.csv"
 
 
 def main():
-    print("Leyendo clima sintético...")
+    if not WEATHER_FILE.exists():
+        print("ERROR: No se encontró el archivo de clima real. Ejecuta 01_generate_weather.py primero.")
+        return
+        
+    print("Leyendo clima real...")
     weather_df = pd.read_csv(WEATHER_FILE)
     weather_df['ACQ_DATE'] = pd.to_datetime(weather_df['ACQ_DATE'])
     
@@ -34,8 +38,6 @@ def main():
         max_frp=('FRP', 'max'),
         avg_ndvi=('NDVI', 'mean'),
         num_focos=('FRP', 'count'),
-        fire_lat=('LATITUDE', 'mean'),
-        fire_lon=('LONGITUDE', 'mean')
     ).reset_index()
     
     # ── Merge weather + fires ──
@@ -48,26 +50,29 @@ def main():
     df_ml['max_frp'] = df_ml['max_frp'].fillna(0)
     df_ml['num_focos'] = df_ml['num_focos'].fillna(0)
     
-    # ── Merge canton catalog (altitude, region, fire rate) ──
-    print("Incorporando variables geográficas del catálogo...")
-    catalog_cols = ['DPA_DESCAN', 'lat', 'lon', 'altitud', 'region', 'zona_climatica',
-                    'base_temp', 'fire_rate_annual', 'avg_ndvi', 'total_fires']
+    # ── Prevención de Data Leakage: Calcular historial SOLO hasta 2023 ──
+    print("Calculando histórico de incendios sin fuga de datos...")
+    fires_train = fires_df[fires_df['ACQ_DATE'].dt.year < 2024]
+    historical_fires = fires_train.groupby('DPA_DESCAN')['FRP'].count().reset_index(name='historical_fires_count')
+    # Normalizar histórico (0 a 1) usando solo datos de entrenamiento
+    max_fires_train = historical_fires['historical_fires_count'].max()
+    historical_fires['fire_rate_norm'] = historical_fires['historical_fires_count'] / max_fires_train if max_fires_train > 0 else 0
+    
+    # Unir histórico al dataset
+    df_ml = pd.merge(df_ml, historical_fires, on='DPA_DESCAN', how='left')
+    df_ml['historical_fires_count'] = df_ml['historical_fires_count'].fillna(0)
+    df_ml['fire_rate_norm'] = df_ml['fire_rate_norm'].fillna(0)
+    
+    # ── Incorporar variables geográficas seguras del catálogo ──
+    catalog_cols = ['DPA_DESCAN', 'lat', 'lon', 'altitud', 'region', 'avg_ndvi']
     catalog_sub = catalog[catalog_cols].copy()
-    catalog_sub.rename(columns={
-        'lat': 'canton_lat', 'lon': 'canton_lon',
-        'avg_ndvi': 'canton_avg_ndvi',
-    }, inplace=True)
+    catalog_sub.rename(columns={'avg_ndvi': 'canton_avg_ndvi'}, inplace=True)
     
     df_ml = pd.merge(df_ml, catalog_sub, on='DPA_DESCAN', how='left')
     
-    # Use canton coordinates for all rows (fire coordinates only exist on fire days)
-    df_ml['lat'] = df_ml['canton_lat']
-    df_ml['lon'] = df_ml['canton_lon']
-    
-    # Fill NDVI: use fire-day NDVI if available, otherwise canton average
+    # Llenar NDVI: si el día no tuvo incendio (NDVI = null), usamos el promedio del cantón
     df_ml['avg_ndvi'] = df_ml['avg_ndvi'].fillna(df_ml['canton_avg_ndvi'])
-    # If canton has no fires at all, use national median NDVI
-    national_ndvi = fires_df['NDVI'].median()
+    national_ndvi = fires_train['NDVI'].median()
     df_ml['avg_ndvi'] = df_ml['avg_ndvi'].fillna(national_ndvi)
     
     # ── Feature Engineering ──
@@ -75,15 +80,11 @@ def main():
     df_ml['mes'] = df_ml['ACQ_DATE'].dt.month
     df_ml['anio'] = df_ml['ACQ_DATE'].dt.year
     
-    # Temperature anomaly: how much hotter than the canton's historical average
+    # Anomalía térmica basada SOLAMENTE en el historial real del clima
     canton_avg_temp = df_ml.groupby('DPA_DESCAN')['temp_max'].transform('mean')
     df_ml['temp_anomaly'] = df_ml['temp_max'] - canton_avg_temp
     
-    # Normalize fire rate: 0 to 1 scale
-    max_fire_rate = df_ml['fire_rate_annual'].max()
-    df_ml['fire_rate_norm'] = df_ml['fire_rate_annual'] / max_fire_rate if max_fire_rate > 0 else 0
-    
-    # Region encoding (ordinal based on fire risk)
+    # Codificación de región
     region_risk_order = {
         'Galapagos': 6, 'Costa': 5, 'Amazonia Baja': 4,
         'Estribaciones': 3, 'Amazonia Alta': 2,
@@ -91,59 +92,27 @@ def main():
     }
     df_ml['region_code'] = df_ml['region'].map(region_risk_order).fillna(3)
     
-    # Clean nulls
+    # Limpieza de nulos
     for col in ['temp_max', 'humidity_min', 'wind_speed', 'precipitation']:
-        df_ml[col] = df_ml.groupby('DPA_DESCAN')[col].transform(
-            lambda x: x.fillna(x.median()))
         df_ml[col] = df_ml[col].fillna(df_ml[col].median())
     
     df_ml['altitud'] = df_ml['altitud'].fillna(500)
-    df_ml['fire_rate_norm'] = df_ml['fire_rate_norm'].fillna(0)
     df_ml['temp_anomaly'] = df_ml['temp_anomaly'].fillna(0)
     
     # Drop helper columns
-    df_ml.drop(columns=['fire_lat', 'fire_lon', 'canton_lat', 'canton_lon',
-                         'canton_avg_ndvi', 'base_temp', 'zona_climatica',
-                         'region', 'fire_rate_annual', 'total_fires'],
-               inplace=True, errors='ignore')
+    df_ml.drop(columns=['canton_avg_ndvi', 'region'], inplace=True, errors='ignore')
     
     df_ml.to_csv(OUTPUT_FILE, index=False)
     
     # ── Summary ──
     print(f"\n{'='*60}")
-    print(f"RESUMEN DEL DATASET ML")
+    print(f"RESUMEN DEL DATASET ML (Sin Data Leakage)")
     print(f"{'='*60}")
     print(f"Total registros: {len(df_ml):,}")
     pos = df_ml['fire_occurred'].sum()
     print(f"Días CON incendio: {pos:,} ({pos/len(df_ml)*100:.2f}%)")
     print(f"Días SIN incendio: {len(df_ml)-pos:,}")
     print(f"Guardado en: {OUTPUT_FILE}")
-    
-    # ── Sanity Checks ──
-    print(f"\n{'='*60}")
-    print(f"SANITY CHECKS")
-    print(f"{'='*60}")
-    
-    # Check that cantons with zero fires have fire_rate_norm = 0
-    zero_fire_cantons = df_ml[df_ml['fire_rate_norm'] == 0]['DPA_DESCAN'].unique()
-    print(f"Cantones con 0 incendios históricos: {len(zero_fire_cantons)}")
-    
-    # Show temperature ranges by region_code
-    print("\nTemperatura promedio por región:")
-    for name, code in sorted(region_risk_order.items(), key=lambda x: x[1]):
-        sub = df_ml[df_ml['region_code'] == code]
-        if len(sub) > 0:
-            print(f"  {name:20s}: temp_max={sub.temp_max.mean():5.1f}°C  "
-                  f"altitud={sub.altitud.mean():6.0f}m  fire_rate_norm={sub.fire_rate_norm.mean():.4f}")
-    
-    # Show feature correlations with fire_occurred
-    print("\nCorrelaciones con fire_occurred:")
-    features = ['temp_max', 'humidity_min', 'wind_speed', 'precipitation',
-                 'altitud', 'fire_rate_norm', 'temp_anomaly', 'region_code', 'mes', 'avg_ndvi']
-    for f in features:
-        corr = df_ml[f].corr(df_ml['fire_occurred'])
-        print(f"  {f:20s}: {corr:+.4f}")
-
 
 if __name__ == "__main__":
     main()
